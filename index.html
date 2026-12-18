@@ -12,13 +12,16 @@
   <meta name="apple-mobile-web-app-title" content="Swile 2.0" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="referrer" content="no-referrer" />
+  <!-- CSP: o app tem ~300 onclick embutidos e usa o Tailwind em tempo real, por isso script-src ainda precisa de unsafe-inline/eval.
+       Mesmo assim bloqueia scripts de outros sites, plugins, <base> e formulários externos, iframes e conexões http sem TLS. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https: wss://*.supabase.co; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
   <title>Swile 2.0 — Executive CRM RJ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="vendor/chart-4.4.1.umd.js"></script>
+  <script src="vendor/supabase-js-2.45.4.umd.js"></script>
   <style>
     :root {
       --bg: #0b0d13;
@@ -405,6 +408,10 @@
       </div>
     </section>
   </div>
+  <script>
+    // Anti-clickjacking: o GitHub Pages não envia X-Frame-Options; dentro de outro site o CRM não abre.
+    (function () { var f; try { f = window.top !== window.self; } catch (e) { f = true; } if (f) { document.documentElement.innerHTML = "<body style=\"font:16px system-ui;padding:24px\">Por segurança, o Swile 2.0 não abre dentro de outro site. <a href=\"" + location.href.replace(/"/g, "%22").replace(/</g, "%3C") + "\" target=\"_top\" rel=\"noopener\">Abrir numa aba própria</a></body>"; throw new Error("frame"); } })();
+  </script>
   <script>
     // Decide antes de pintar o CRM: sessão salva, volta do link de e-mail ou modo local escolhido pulam a tela.
     (function () {
@@ -10496,7 +10503,7 @@
     }
 
     // Excel: SheetJS carregado só quando necessário (gratuito, roda no navegador)
-    const XLSX_URL = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+    const XLSX_URL = "vendor/xlsx-0.18.5.full.min.js";
     let xlsxLoading = null;
     function loadXlsx() {
       if (typeof XLSX !== "undefined") return Promise.resolve(XLSX);

@@ -1,7 +1,7 @@
 // Swile 2.0 · service worker: guarda a "casca" do app para abrir rápido e sem sinal.
 // Dados (Supabase), Receita (BrasilAPI) e IA nunca passam pelo cache: vão sempre direto à rede.
-const CACHE = "swile20-shell-v1";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
+const CACHE = "swile20-shell-v2";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./vendor/chart-4.4.1.umd.js", "./vendor/supabase-js-2.45.4.umd.js"];
 const CDN_HOSTS = ["cdn.tailwindcss.com", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", function (e) {
@@ -45,7 +45,7 @@ self.addEventListener("fetch", function (e) {
   }
 
   // Bibliotecas e fontes (versões fixas): usa a guardada e atualiza em segundo plano
-  if (CDN_HOSTS.indexOf(url.hostname) >= 0) {
+  if (CDN_HOSTS.indexOf(url.hostname) >= 0 || (sameOrigin && /\/vendor\/[^/]+\.js$/.test(url.pathname))) {
     e.respondWith(caches.open(CACHE).then(function (c) {
       return c.match(req).then(function (hit) {
         const net = fetch(req).then(function (res) { if (res && (res.ok || res.type === "opaque")) c.put(req, res.clone()); return res; });
